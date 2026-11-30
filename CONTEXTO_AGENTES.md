@@ -36,7 +36,7 @@ Serial: COM3, upload 921600, monitor 115200; ler com pyserial em `dtr=False, rts
 - ⏳ **Medições não validadas com sinal real** e sem calibração (ganhos de fábrica
   `UgainA=0xCE40`, `IgainA=0x7530` → valores apenas indicativos).
 - ✅ Firmware ThingsBoard escrito; não validado em campo.
-- ⚠️ Trabalho **não commitado**: `FW/` e `TCC/` untracked; `PCB/*` e `readme.md` modificados.
+- ✅ FW/, TCC/ e alterações de PCB versionados no PR #1 (`docs/atualiza-documentos-readme`), aguardando merge do humano.
 
 ## Decisões (e porquê)
 - 2026-11-29: rede **60 Hz** → `MMode0 = 0x1087`; `0x0087` (fábrica) só é usado no probe.
@@ -65,4 +65,5 @@ Serial: COM3, upload 921600, monitor 115200; ler com pyserial em `dtr=False, rts
 
 ## Histórico
 > Uma linha por sessão, mais recente no topo. Use `link.py contexto anota "<projeto>" "texto"`.
+- 2026-11-30 14:17 **claude**: FW, TCC, BOM e PCB pendentes versionados; README reescrito em pt-BR (PR draft)
 - 2026-11-29 19:21 **opencode**: contexto reescrito com o estado real (driver validado, estresse SPI, divisor 1681:1 e burden 4,8 ohm corrigidos)
