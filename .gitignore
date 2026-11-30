@@ -3,3 +3,22 @@
 **/PCB-backups
 *.lck
 *.kicad_prl
+
+# PlatformIO
+FW/.pio/
+FW/.vscode/
+FW/include/secrets.h
+
+# LaTeX (TCC): intermediários de compilação e config pessoal do editor
+TCC/.vscode/
+TCC/*.aux
+TCC/*.bbl
+TCC/*.blg
+TCC/*.lof
+TCC/*.lot
+TCC/*.toc
+TCC/*.log
+TCC/*.out
+TCC/*.fls
+TCC/*.fdb_latexmk
+TCC/*.synctex.gz
