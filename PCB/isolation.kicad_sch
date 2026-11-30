@@ -4310,7 +4310,7 @@
 			(justify left bottom)
 		)
 		(uuid "bada8d2e-c89c-46a3-88cf-b55801559ad5")
-		(property "Classes da rede" "HV"
+		(property "Netclass" "HV"
 			(at 42.6085 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11702,5 +11702,4 @@
 			(page "3")
 		)
 	)
-	(embedded_fonts no)
 )
