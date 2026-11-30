@@ -1,0 +1,128 @@
+% =============================================================================
+% PREÂMBULO
+% Pacotes, configurações e comandos repetitivos do template.
+% A classe abntex2 já implementa as normas ABNT NBR 14724, 6023, 10520,
+% 6024, 6027 e 6028. Aqui apenas ajustamos os detalhes exigidos pela UTFPR.
+% =============================================================================
+
+% --- Identificação e dados ---------------------------------------------------
+\input{dados}
+
+\preambulo{Proposta de Trabalho de Conclusão de Curso apresentada ao \siglaTCC, \campusTCC, como requisito parcial para a obtenção do título de Bacharel em Engenharia Elétrica.
+\par\noindent Orientador: \orientadorTCC
+\ifx\coorientadorTCC\empty\else\par\noindent Coorientador: \coorientadorTCC\fi}
+
+% --- Codificação, fontes e espaçamento --------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}          % Times New Roman (texto e matemática)
+\usepackage[scaled=0.92]{helvet}
+\usepackage{microtype}
+\usepackage{setspace}
+\OnehalfSpacing                % ABNT: 1,5 entre linhas
+\setlength{\parindent}{1.25cm} % ABNT: recuo de 1,25 cm
+\setlength{\parskip}{0pt}      % ABNT: sem espaçamento entre parágrafos
+
+% --- Figuras, tabelas e matemática ------------------------------------------
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+
+% --- Grandezas e unidades (SI) ----------------------------------------------
+\usepackage{siunitx}
+\sisetup{
+  output-decimal-marker = {,},
+  group-separator = {.},
+  group-minimum-digits = 4,
+  per-mode = symbol,
+  detect-all,
+  separate-uncertainty = true,
+}
+\DeclareSIUnit{\var}{var}
+\DeclareSIUnit{\VA}{VA}
+\DeclareSIUnit{\oersted}{Oe}
+
+% --- Citações e referências ABNT --------------------------------------------
+\usepackage[alf]{abntex2cite}
+
+% Ordinal masculino ("n.º") usado nos títulos de normas (REN, Portaria, Lei).
+% A classe abntex2 não define \ordemasculine; o .bib a utiliza em titles.
+\newcommand{\ordemasculine}{\textsuperscript{o}}
+
+% --- Hiperlinks (carregar por último) ---------------------------------------
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks = true,
+  linkcolor  = black,
+  citecolor  = black,
+  urlcolor   = blue,
+  pdftitle   = {\tituloTCC},
+  pdfauthor  = {\autorTCC},
+  pdfsubject = {\subtituloTCC},
+}
+\urlstyle{same}
+
+% --- Página isolada (abntex2/memoir não define 'titlepage') ------------------
+\newenvironment{pagina}
+  {\clearpage\thispagestyle{empty}}
+  {\clearpage}
+
+% --- Palavras-chave (a classe abntex2 não as fornece) ------------------------
+\newcommand{\palavraschave}[1]{%
+  \par\medskip\noindent\textbf{Palavras-chave:} #1\par}
+\newcommand{\palavrasEN}[1]{%
+  \par\medskip\noindent\textbf{Keywords:} #1\par}
+
+% --- Colunas auxiliares para tabelas ----------------------------------------
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% --- Estilo para diagramas em TikZ ------------------------------------------
+\tikzset{
+  bloco/.style={
+    draw, thin, rounded corners=2pt, align=center,
+    minimum width=3.0cm, minimum height=1.0cm, font=\small},
+  blocoMenor/.style={bloco, minimum width=2.2cm, minimum height=0.8cm, font=\footnotesize},
+  blocoMaior/.style={bloco, minimum width=3.6cm, minimum height=1.2cm},
+  seta/.style={-{Latex[length=2.2mm]}, thick},
+  setaTracejada/.style={seta, dashed},
+  nota/.style={font=\footnotesize, align=left},
+}
+
+% --- Listagens de código -----------------------------------------------------
+\lstdefinestyle{codigo}{
+  basicstyle       = \small\ttfamily,
+  identifierstyle  = \ttfamily,
+  commentstyle     = \color{gray},
+  keywordstyle     = \color{blue!70!black},
+  stringstyle      = \color{red!70!black},
+  numbers          = left,
+  numberstyle      = \tiny\color{gray},
+  stepnumber       = 1,
+  numbersep        = 6pt,
+  frame            = single,
+  rulecolor        = \color{black!40},
+  breaklines       = true,
+  showstringspaces = false,
+  tabsize          = 2,
+  captionpos       = b,
+  inputencoding    = utf8,
+  extendedchars    = true,
+  literate         = {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+                     {ã}{{\~a}}1 {õ}{{\~o}}1 {ç}{{\c{c}}}1 {ê}{{\^e}}1 {â}{{\^a}}1,
+}
+\lstset{style=codigo}
+
+% --- Atalhos editoriais ------------------------------------------------------
+\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\siglaLonga}[2]{#1 (#2)}

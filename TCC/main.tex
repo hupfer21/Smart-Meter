@@ -1,0 +1,50 @@
+% =============================================================================
+% PROPOSTA DE TCC -- SMART METER
+% -----------------------------------------------------------------------------
+% Compilação: latexmk -pdf -synctex=1 -interaction=nonstopmode main.tex
+% Visualização ao vivo: VS Code + LaTeX Workshop (Ctrl+Alt+V)
+% Edite dados.tex para trocar autor, título, campus e orientador.
+% =============================================================================
+
+\documentclass[
+  12pt,
+  oneside,
+  a4paper,
+  brazilian,
+  english,
+  chapter=TITLE,
+  section=Title,
+  subsection=Title,
+  subsubsection=Title,
+]{abntex2}
+
+\input{preambulo}
+
+\begin{document}
+
+% --- Elementos pré-textuais ---------------------------------------------------
+\pretextual
+\input{elementos-pre-textuais}
+
+% --- Elementos textuais -------------------------------------------------------
+\textual
+\input{capitulos/01-introducao}
+\input{capitulos/02-referencial}
+\input{capitulos/03-metodologia}
+\input{capitulos/04-resultados-esperados}
+\input{capitulos/05-cronograma-orcamento}
+\input{capitulos/06-consideracoes}
+
+% --- Elementos pós-textuais ---------------------------------------------------
+\postextual
+\bibliography{referencias}
+
+\begin{apendicesenv}
+\partapendices
+\input{apendices/A-esquematico}
+\input{apendices/B-pinagem}
+\input{apendices/C-telemetria}
+\input{apendices/D-firmware}
+\end{apendicesenv}
+
+\end{document}

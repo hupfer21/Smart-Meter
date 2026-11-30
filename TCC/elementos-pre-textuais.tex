@@ -1,0 +1,240 @@
+% =============================================================================
+% ELEMENTOS PRÉ-TEXTUAIS
+% Ordem conforme ABNT NBR 14724 / UTFPR: capa, folha de rosto,
+% (folha de aprovação), resumo, abstract, listas e sumário.
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% Capa
+% -----------------------------------------------------------------------------
+\begin{pagina}
+\centering
+{\large\bfseries MINISTÉRIO DA EDUCAÇÃO\par}
+{\large\bfseries \instituicaoTCC\par}
+{\large\bfseries \campusTCC\par}
+{\large\bfseries \departamentoTCC\par}
+{\large\bfseries \cursoTCC\par}
+
+\vspace{1.5cm}
+
+{\LARGE\bfseries \MakeUppercase{\autorTCC}\par}
+
+\vfill
+
+{\LARGE\bfseries \MakeUppercase{\tituloTCC}\par}
+
+\vspace{0.4cm}
+
+{\large\bfseries \MakeUppercase{\subtituloTCC}\par}
+
+\vfill
+
+{\large \cidadeTCC--\estadoTCC\par}
+{\large \anoTCC\par}
+\end{pagina}
+
+% -----------------------------------------------------------------------------
+% Folha de rosto
+% -----------------------------------------------------------------------------
+\begin{pagina}
+\centering
+{\large\bfseries \instituicaoTCC\par}
+{\large\bfseries \campusTCC\par}
+{\large\bfseries \cursoTCC\par}
+
+\vspace{0.8cm}
+
+{\Large\bfseries \autorTCC\par}
+
+\vfill
+
+{\Large\bfseries \tituloTCC\par}
+
+\vspace{0.2cm}
+
+{\large\itshape \tituloENTCC\par}
+
+\vspace{1.0cm}
+
+\begin{minipage}{0.78\textwidth}
+\raggedleft\large
+\textbf{PROPOSTA DE TRABALHO DE CONCLUSÃO DE CURSO} apresentada ao Curso de
+Engenharia Elétrica da Universidade Tecnológica Federal do Paraná, \campusTCC,
+como requisito parcial para a obtenção do título de Bacharel em Engenharia
+Elétrica.
+\end{minipage}
+
+\vspace{0.6cm}
+
+\noindent Orientador: \orientadorTCC\par
+\ifx\coorientadorTCC\empty\else\noindent Coorientador: \coorientadorTCC\par\fi
+
+\vfill
+
+\noindent\rule{\textwidth}{0.4pt}
+
+\vspace{0.2cm}
+
+\noindent\begin{minipage}{\textwidth}
+\footnotesize
+Este trabalho é licenciado sob os termos da Licença Creative Commons
+Atribuição--NãoComercial--SemDerivações 4.0 Internacional:
+\url{https://creativecommons.org/licenses/by-nc-nd/4.0/}.
+\end{minipage}
+
+\vspace{0.4cm}
+
+{\large \cidadeTCC--\estadoTCC, \anoTCC\par}
+\end{pagina}
+
+% -----------------------------------------------------------------------------
+% Folha de aprovação -- elemento obrigatório conforme NBR 14724:2024.
+% Os dados de aprovação e as assinaturas são preenchidos após a defesa.
+% -----------------------------------------------------------------------------
+\begin{pagina}
+\centering
+{\large\bfseries \MakeUppercase{\autorTCC}\par}
+\vspace{0.8cm}
+{\large\bfseries \tituloTCC\par}
+\vspace{1.5cm}
+
+\begin{minipage}{0.78\textwidth}
+\raggedleft\large
+PROPOSTA DE TRABALHO DE CONCLUSÃO DE CURSO apresentada ao Curso de Engenharia
+Elétrica da Universidade Tecnológica Federal do Paraná, \campusTCC, como
+requisito parcial para a obtenção do título de Bacharel em Engenharia
+Elétrica.
+\end{minipage}
+
+\vfill
+
+Aprovado em: \rule{1.2cm}{0.4pt} de \rule{3.6cm}{0.4pt} de \anoTCC{}.\par
+
+\vspace{1.4cm}
+
+\noindent\begin{tabular}{@{}p{0.75\textwidth}@{}}
+Prof. Dr. Nome do Orientador --- UTFPR, Orientador \\
+\rule{0.7\textwidth}{0.4pt} \\[1.0cm]
+Prof. Dr. Nome do Avaliador 1 --- UTFPR \\
+\rule{0.7\textwidth}{0.4pt} \\[1.0cm]
+Prof. Dr. Nome do Avaliador 2 --- UTFPR \\
+\rule{0.7\textwidth}{0.4pt}
+\end{tabular}
+\end{pagina}
+
+% -----------------------------------------------------------------------------
+% Resumo (NBR 6028: 150 a 500 palavras)
+% -----------------------------------------------------------------------------
+\begin{resumo}
+Este documento apresenta a proposta de um Trabalho de Conclusão de Curso (TCC)
+voltado ao desenvolvimento de um medidor de energia elétrica trifásico
+inteligente de baixo custo, baseado no circuito integrado de medição ATM90E36
+e no microcontrolador ESP32-S3. O sistema é composto por estágio de
+condicionamento de tensão e corrente, isolamento galvânico, aquisição e
+processamento digital, além de interface de comunicação Wi-Fi com a plataforma
+ThingsBoard para telemetria, configuração remota e armazenamento de dados. A
+proposta descreve o referencial teórico, a arquitetura de hardware e firmware
+parcialmente implementada, o protocolo de calibração e os ensaios previstos
+para avaliar a exatidão e a conformidade com a Portaria Inmetro nº~221/2022,
+as resoluções da ANEEL e as normas ABNT aplicáveis. Como resultado parcial, já
+foram concluídos o projeto esquemático, a placa de circuito impresso, a lista
+de materiais e o firmware de aquisição e publicação de telemetria. Espera-se
+obter um protótipo funcional capaz de medir grandezas elétricas trifásicas,
+calcular energia ativa e reativa e disponibilizar os dados em tempo real,
+contribuindo para a formação prática em engenharia elétrica e para a discussão
+sobre medição inteligente no contexto da rede elétrica brasileira.
+
+\palavraschave{Medição de energia elétrica; \emph{Smart meter}; ATM90E36; ESP32-S3; Internet das Coisas}
+\end{resumo}
+
+% -----------------------------------------------------------------------------
+% Abstract
+% -----------------------------------------------------------------------------
+\begin{resumo}[Abstract]
+\begin{otherlanguage*}{english}
+This document presents the proposal of an undergraduate final project aimed at
+the development of a low-cost smart three-phase energy meter based on the
+ATM90E36 metering integrated circuit and the ESP32-S3 microcontroller. The
+system comprises voltage and current signal conditioning, galvanic isolation,
+digital acquisition and processing, plus a Wi-Fi interface to the ThingsBoard
+platform for telemetry, remote configuration and data storage. The proposal
+describes the theoretical background, the hardware and firmware architecture
+already partially implemented, the calibration procedure and the tests
+planned to assess accuracy and compliance with Inmetro Ordinance No. 221/2022,
+ANEEL regulations and applicable ABNT standards. As partial results, the
+schematic design, printed circuit board, bill of materials and the firmware
+for acquisition and telemetry publishing have been completed. The expected
+outcome is a functional prototype capable of measuring three-phase electrical
+quantities, calculating active and reactive energy and providing real-time
+data, contributing to hands-on electrical engineering education and to the
+discussion on smart metering in the Brazilian power grid.
+
+\palavrasEN{Electric energy measurement; Smart meter; ATM90E36; ESP32-S3; Internet of Things}
+\end{otherlanguage*}
+\end{resumo}
+
+% -----------------------------------------------------------------------------
+% Listas
+% -----------------------------------------------------------------------------
+\listoffigures
+\listoftables
+
+\begin{siglas}
+\item[ABNT] Associação Brasileira de Normas Técnicas.
+\item[ADC] \emph{Analog-to-Digital Converter} (conversor analógico--digital).
+\item[ADuM] Dispositivo de isolamento digital da Analog Devices.
+\item[AMI] \emph{Advanced Metering Infrastructure} (infraestrutura avançada de medição).
+\item[ANEEL] Agência Nacional de Energia Elétrica.
+\item[ATM] \emph{Atmel} (atual Microchip Technology).
+\item[BOM] \emph{Bill of Materials} (lista de materiais).
+\item[CT] \emph{Current Transformer} (transformador de corrente).
+\item[ESP] \emph{Espressif Systems}.
+\item[GPIO] \emph{General Purpose Input/Output} (entrada/saída de uso geral).
+\item[IEC] \emph{International Electrotechnical Commission}.
+\item[Inmetro] Instituto Nacional de Metrologia, Qualidade e Tecnologia.
+\item[IoT] Internet das Coisas.
+\item[I2C] \emph{Inter-Integrated Circuit} (barramento serial de dois fios).
+\item[LED] \emph{Light Emitting Diode} (diodo emissor de luz).
+\item[LWT] \emph{Last Will and Testament} (mensagem MQTT de desconexão).
+\item[MQTT] \emph{Message Queuing Telemetry Transport} (protocolo de mensageria).
+\item[MOV] \emph{Metal Oxide Varistor} (varistor de óxido metálico).
+\item[NVS] \emph{Non-Volatile Storage} (armazenamento não volátil).
+\item[OLED] \emph{Organic Light-Emitting Diode} (display orgânico).
+\item[PCB] \emph{Printed Circuit Board} (placa de circuito impresso).
+\item[PF] Fator de potência.
+\item[PRODIST] Procedimentos de Distribuição de Energia Elétrica no Sistema Elétrico Nacional.
+\item[RPC] \emph{Remote Procedure Call} (chamada remota de procedimento).
+\item[RMS] \emph{Root Mean Square} (valor efetivo ou quadrático médio).
+\item[SCT] \emph{Split-Core Current Transformer} (transformador de corrente de núcleo aberto).
+\item[SI] Sistema Internacional de Unidades.
+\item[SPI] \emph{Serial Peripheral Interface} (interface serial periférica).
+\item[TCC] Trabalho de Conclusão de Curso.
+\item[THD] \emph{Total Harmonic Distortion} (distorção harmônica total).
+\item[TLS] \emph{Transport Layer Security} (segurança de camada de transporte).
+\item[UTFPR] Universidade Tecnológica Federal do Paraná.
+\item[Wi-Fi] \emph{Wireless Fidelity} (rede sem fio).
+\end{siglas}
+
+\begin{simbolos}
+\item[$v(t)$] Tensão elétrica instantânea, em \unit{\volt}.
+\item[$i(t)$] Corrente elétrica instantânea, em \unit{\ampere}.
+\item[$V_{\mathrm{RMS}}$] Tensão efetiva, em \unit{\volt}.
+\item[$I_{\mathrm{RMS}}$] Corrente efetiva, em \unit{\ampere}.
+\item[$P$] Potência ativa, em \unit{\watt}.
+\item[$Q$] Potência reativa, em \unit{\var}.
+\item[$S$] Potência aparente, em \unit{\VA}.
+\item[$\varphi$] Ângulo de fase entre tensão e corrente, em \unit{\radian}.
+\item[$\mathrm{FP}$] Fator de potência, adimensional.
+\item[$f$] Frequência da rede, em \unit{\hertz}.
+\item[$E$] Energia elétrica, em \unit{\kilo\watt\hour} ou \unit{\kilo\var\hour}.
+\item[$e$] Erro percentual de medição, em \unit{\percent}.
+\item[$G$] Ganho de calibração, adimensional.
+\item[$u_c$] Incerteza combinada, na grandeza medida.
+\item[$h$] Ordem do harmônico, adimensional.
+\item[$\Delta t$] Intervalo de integração/amostragem, em \unit{\second}.
+\end{simbolos}
+
+% -----------------------------------------------------------------------------
+% Sumário
+% -----------------------------------------------------------------------------
+\tableofcontents

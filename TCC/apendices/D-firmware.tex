@@ -1,0 +1,38 @@
+\chapter{Trecho do firmware de configuração}\label{ap:firmware}
+
+A Listagem~\ref{cod:init} apresenta, de forma simplificada, a rotina de
+inicialização do ATM90E36 implementada em \texttt{FW/src/atm90e36.cpp}. O
+código real inclui ainda detecção automática de velocidade de SPI, leitura de
+registradores de status e mecanismo de recuperação por checksum.
+
+\begin{lstlisting}[caption={Sequência de inicialização e configuração do ATM90E36.},label={cod:init}]
+// Registradores 0x31..0x3A e checksum CS0 em 0x3B
+const uint16_t regs[10] = {
+    plConstH, plConstL, mModes0, mModes1,
+    pStartTh, qStartTh, sStartTh,
+    pPhaseTh, qPhaseTh, sPhaseTh,
+};
+
+writeReg(kRegConfigStart, 0x5678);   // permite programar
+delay(2);
+
+for (size_t i = 0; i < 10; ++i)
+    writeReg(kRegPlConstH + i, regs[i]);
+
+const uint16_t cs0 = computeChecksum(regs, 10);
+writeReg(kRegCS0, cs0);
+
+writeReg(kRegConfigStart, 0x8765);   // medicao + supervision de checksum
+delay(10);
+
+const bool ok = (readReg(kRegSysStatus0) & kSysStatus0Cs0Err) == 0;
+if (!ok) {
+    // escrita de seguranca: volta a 0x5678 e reprograma
+    writeReg(kRegConfigStart, 0x5678);
+}
+\end{lstlisting}
+
+\noindent A função \texttt{computeChecksum()} soma os bytes baixos e altos dos
+dez registradores em um acumulador de 8~bits. O valor obtido é comparado pelo
+próprio ATM90E36 com o conteúdo de \texttt{CS0}; uma divergência indica que a
+configuração não foi aplicada corretamente.

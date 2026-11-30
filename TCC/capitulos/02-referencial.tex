@@ -1,0 +1,299 @@
+\chapter{Referencial teórico}\label{cap:referencial}
+
+Esta seção apresenta os conceitos necessários à compreensão do trabalho.
+Inicialmente definem-se as grandezas elétricas e as métricas de qualidade de
+energia; em seguida descrevem-se os principais componentes da plataforma e, por
+fim, o arcabouço normativo e regulatório que orienta o projeto.
+
+\section{Grandezas elétricas em corrente alternada}\label{sec:grandezas}
+
+Em regimes senoidais, a tensão instantânea e a corrente instantânea em uma
+carga são expressas por \cite{boylestad2014,mohan2018}
+
+\begin{equation}
+  v(t) = \sqrt{2}\,V_{\mathrm{RMS}}\sin(\omega t),
+  \qquad
+  i(t) = \sqrt{2}\,I_{\mathrm{RMS}}\sin(\omega t - \varphi),
+  \label{eq:senoides}
+\end{equation}
+
+\noindent onde $\omega = 2\pi f$ e $\varphi$ é o ângulo de fase entre as duas
+grandezas. A Figura~\ref{fig:senoides} ilustra essa relação de fase.
+
+\begin{figure}[htb]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[scale=1]
+  \draw[->] (-0.15,0) -- (8.4,0) node[right]{$t$};
+  \draw[->] (0,-1.7) -- (0,1.7) node[above]{$v(t),\,i(t)$};
+  \draw[domain=0:720,smooth,variable=\x,blue!80!black,thick]
+    plot ({\x/90},{1.25*sin(\x)});
+  \draw[domain=0:720,smooth,variable=\x,red!80!black,thick,dashed]
+    plot ({\x/90},{0.95*sin(\x-30)});
+  \node[blue!80!black,anchor=west] at (7.4,0.95) {$v(t)$};
+  \node[red!80!black,anchor=west] at (7.4,0.15) {$i(t)$};
+  \draw[<->,gray] (1.35,-1.35) -- (2.0,-1.35)
+    node[midway,below]{$\varphi$};
+\end{tikzpicture}%
+}
+\caption{Tensão e corrente senoidais com defasagem $\varphi$.}
+\label{fig:senoides}
+\fonte{Elaborada pelo autor.}
+\end{figure}
+
+O valor efetivo (\emph{root mean square}) de uma grandeza amostrada em $N$
+pontos é dado por
+
+\begin{equation}
+  V_{\mathrm{RMS}} = \sqrt{\frac{1}{N}\sum_{n=1}^{N}v_n^2},
+  \qquad
+  I_{\mathrm{RMS}} = \sqrt{\frac{1}{N}\sum_{n=1}^{N}i_n^2}.
+  \label{eq:rms}
+\end{equation}
+
+A potência instantânea é $p(t)=v(t)\,i(t)$. A potência ativa, que representa
+a potência média transferida para a carga em um período $T$, é
+
+\begin{equation}
+  P = \frac{1}{T}\int_{0}^{T} p(t)\,\mathrm{d}t
+    = V_{\mathrm{RMS}} I_{\mathrm{RMS}}\cos\varphi .
+  \label{eq:potencia-ativa}
+\end{equation}
+
+A potência reativa e a potência aparente são definidas por
+
+\begin{equation}
+  Q = V_{\mathrm{RMS}} I_{\mathrm{RMS}}\sin\varphi,
+  \qquad
+  S = V_{\mathrm{RMS}} I_{\mathrm{RMS}} = \sqrt{P^2+Q^2},
+  \label{eq:potencias}
+\end{equation}
+
+\noindent e o fator de potência resulta em
+
+\begin{equation}
+  \mathrm{FP} = \frac{P}{S} = \cos\varphi .
+  \label{eq:fp}
+\end{equation}
+
+A norma IEEE~1459 recomenda cuidado na generalização dessas definições para
+formas de onda distorcidas, situação comum em redes com conversores
+eletrônicos \cite{ieee1459}. Nesse caso, a potência aparente deve ser
+decomposta em componentes associadas a desequilíbrio e distorção.
+
+\section{Potência em sistemas trifásicos}\label{sec:trifasico}
+
+Em um sistema trifásico de quatro fios, a potência ativa total é a soma algébrica
+das potências de cada elemento de medição:
+
+\begin{equation}
+  P_{3\phi} = \sum_{k\in\{a,b,c\}} P_k,
+  \qquad
+  Q_{3\phi} = \sum_{k\in\{a,b,c\}} Q_k .
+  \label{eq:trifasico}
+\end{equation}
+
+A Portaria Inmetro nº~221/2022 destaca que não é permitido utilizar a corrente
+de neutro para o registro da energia elétrica \cite{inmetro2022}. Por isso, o
+protótipo possui quatro canais de corrente (três fases e neutro), mas o
+cálculo da energia considera apenas as fases. O desequilíbrio entre fases é
+avaliado por meio das correntes $I_a$, $I_b$ e $I_c$ e pela corrente de neutro
+$I_n$, monitorada para fins de diagnóstico.
+
+A energia elétrica acumulada em um intervalo $[t_0,t_1]$ é a integral da
+potência. Como o firmware realiza leituras discretas a cada $\Delta t$,
+utiliza-se a aproximação
+
+\begin{equation}
+  E = \int_{t_0}^{t_1} P(t)\,\mathrm{d}t
+    \;\approx\; \sum_{k=0}^{K-1} P_k\,\Delta t .
+  \label{eq:energia}
+\end{equation}
+
+A integração é feita separadamente para potência ativa e reativa, com sinal
+que distingue importação e exportação. Os acumuladores são gravados em memória
+não volátil a cada cinco minutos; uma interrupção de energia pode, portanto,
+provocar perda de até esse intervalo de integração.
+
+\section{Qualidade da energia elétrica}\label{sec:qualidade}
+
+A qualidade da energia elétrica é caracterizada, entre outros aspectos, pela
+estabilidade da tensão, pela frequência, pelo desequilíbrio entre fases e pela
+distorção harmônica. O PRODIST -- Módulo~8 estabelece os indicadores e os
+limites de referência para o sistema elétrico brasileiro \cite{prodistm8}, em
+consonância com a IEC~61000-4-30 \cite{iec61000}.
+
+A distorção harmônica total de tensão é calculada por
+
+\begin{equation}
+  \mathrm{THD}_V = \frac{\sqrt{\displaystyle\sum_{h=2}^{H} V_h^2}}{V_1}\times 100\,\%,
+  \label{eq:thd}
+\end{equation}
+
+\noindent onde $V_h$ é o valor efetivo do harmônico de ordem $h$ e $V_1$ é o
+componente fundamental. O ATM90E36 fornece estimativas de THD de tensão e de
+corrente para cada fase, que são publicadas como telemetria e podem alimentar
+alarmes de qualidade de energia.
+
+O erro percentual de medição, utilizado na comparação com o medidor de
+referência, é definido por
+
+\begin{equation}
+  e = \frac{X_{\mathrm{med}} - X_{\mathrm{ref}}}{X_{\mathrm{ref}}}\times 100\,\%,
+  \label{eq:erro}
+\end{equation}
+
+\noindent em que $X_{\mathrm{med}}$ é o valor indicado pelo protótipo e
+$X_{\mathrm{ref}}$ o valor de referência. A incerteza combinada é estimada pela
+raiz da soma das variâncias das fontes de incerteza consideradas:
+
+\begin{equation}
+  u_c = \sqrt{\sum_{i=1}^{n} u_i^2}.
+  \label{eq:incerteza}
+\end{equation}
+
+\section{Medidores eletrônicos de energia}\label{sec:medidores}
+
+Um medidor eletrônico de energia elétrica realiza, de forma geral, as seguintes
+etapas: condicionamento dos sinais de tensão e corrente, conversão
+analógico--digital, processamento digital das amostras para obtenção de
+potência e energia, registro dos acumuladores e apresentação ou transmissão do
+resultado \cite{iec62052,iec62053_21}. A exatidão do conjunto depende não
+apenas do algoritmo de medição, mas também da cadeia analógica, dos
+transformadores de corrente, da temperatura e da estabilidade da referência de
+tensão.
+
+O processo de calibração ajusta ganhos e deslocamentos de modo a compensar
+desvios sistemáticos. Para um ganho $G$, a atualização realizada por
+comparação com um padrão segue
+
+\begin{equation}
+  G_{\mathrm{novo}} = G_{\mathrm{atual}}\,
+                      \frac{X_{\mathrm{ref}}}{X_{\mathrm{med}}},
+  \label{eq:calibracao}
+\end{equation}
+
+\noindent aplicada iterativamente até que o erro \eqref{eq:erro} seja inferior
+ao critério estabelecido. A Portaria Inmetro nº~221/2022 classifica os
+medidores em índices A, B, C e D, sendo a classe A a de menor exigência e a D
+a de maior exatidão \cite{inmetro2022}. A Tabela~\ref{tab:classes} apresenta,
+de forma simplificada, os erros máximos admissíveis para energia ativa em
+fator de potência unitário.
+
+\begin{table}[htb]
+\centering
+\caption{Erros máximos admissíveis para energia ativa em fator de potência unitário.}
+\label{tab:classes}
+\begin{tabularx}{\textwidth}{@{}l C{2.5cm} C{2.5cm} X@{}}
+\toprule
+Classe & $10\,\%\,I_n \le I < 20\,\%\,I_n$ & $20\,\%\,I_n \le I \le I_{\text{mÃ¡x}}$ & Faixa típica de aplicação \\
+\midrule
+A & $\pm\,2{,}5\,\%$ & $\pm\,2{,}0\,\%$ & Uso geral, menor exigência \\
+B & $\pm\,1{,}5\,\%$ & $\pm\,1{,}0\,\%$ & Consumo residencial e comercial \\
+C & $\pm\,1{,}0\,\%$ & $\pm\,0{,}5\,\%$ & Consumo industrial \\
+D & $\pm\,1{,}0\,\%$ & $\pm\,0{,}2\,\%$ & Transferência de energia \\
+\bottomrule
+\end{tabularx}
+\fonte{Adaptado de Portaria Inmetro nº~221/2022 \cite{inmetro2022}.}
+\end{table}
+
+\section{O circuito integrado ATM90E36}\label{sec:atm90e36}
+
+O ATM90E36A é um circuito integrado de medição de energia polifásica que
+incorpora conversores analógico--digitais, referência de tensão e um
+processador de sinais dedicado \cite{atm90e36}. Entre seus recursos estão:
+
+\begin{itemize}
+  \item medição de três tensões de fase, quatro correntes (três fases e neutro),
+        potências ativa, reativa e aparente, fator de potência, ângulo de fase,
+        frequência e temperatura;
+  \item cálculo de THD e de energias ativa e reativa, com registradores de
+        leitura e limpeza;
+  \item interface serial SPI e cristal externo de \qty{16.384}{\mega\hertz};
+  \item registradores de configuração em \texttt{0x31}--\texttt{0x3A}, com
+        verificação por checksum em \texttt{0x3B} (\texttt{CS0});
+  \item comando de inicialização em \texttt{0x30}: \texttt{0x5678} permite a
+        programação e \texttt{0x8765} habilita a medição com supervisão de
+        checksum.
+\end{itemize}
+
+O firmware do protótipo configura o modo trifásico de quatro fios
+(\texttt{MMode0}), seleciona a rede de \qty{60}{\hertz}, grava os dez
+registradores de configuração, calcula o \texttt{CS0} e transita para a
+operação. Leituras estáveis são confirmadas pela comparação de registradores
+de status e pela verificação de valores sentinela (\texttt{0x0000} ou
+\texttt{0xFFFF}), evitando a aceitação de dados inválidos durante a
+inicialização.
+
+\section{O microcontrolador ESP32-S3 e a comunicação IoT}\label{sec:esp32}
+
+O ESP32-S3 é um microcontrolador com dois núcleos Xtensa LX7 de até
+\qty{240}{\mega\hertz}, memória RAM interna e conectividade Wi-Fi
+\qty{2.4}{\giga\hertz} e Bluetooth LE \cite{esp32s3}. No protótipo, o módulo
+ESP32-S3-WROOM-1 com 8 MB de flash é responsável por:
+
+\begin{enumerate}[label=\arabic*)]
+  \item estabelecer e manter a conexão Wi-Fi, com reconexão automática e
+        indicação por LED;
+  \item realizar a troca SPI com o ATM90E36 e interpretar os registradores;
+  \item integrar potência e energia, persistindo os acumuladores em NVS;
+  \item publicar telemetria e atributos via MQTT, assinar chamadas RPC e
+        aplicar atributos compartilhados;
+  \item expor comandos de diagnóstico pela UART para ensaios em bancada.
+\end{enumerate}
+
+O protocolo MQTT é leve e adequado a dispositivos com recursos limitados,
+sendo amplamente utilizado em plataformas IoT \cite{mqtt}. A plataforma
+ThingsBoard organiza os dados em telemetria (séries temporais), atributos
+(cliente e compartilhados) e chamadas RPC, permitindo a construção de
+dashboards sem a necessidade de servidor próprio \cite{thingsboard}. Para
+aplicações que tratam dados de consumo, a Lei nº~13.709/2018 (LGPD) impõe
+cuidados com a coleta, o armazenamento e o compartilhamento de informações
+pessoais \cite{lgpd2018}.
+
+\section{Normas e regulamentação aplicáveis}\label{sec:normas}
+
+A Tabela~\ref{tab:normas} relaciona os principais documentos normativos e
+regulatórios considerados na proposta.
+
+\begin{table}[htb]
+\centering
+\caption{Normas e atos regulatórios considerados na proposta.}
+\label{tab:normas}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Documento & Escopo & Relevância para o trabalho \\
+\midrule
+Portaria Inmetro nº~221/2022 e alterações & Requisitos metrológicos e de segurança para medidores eletrônicos & Define classes, ensaios e erros máximos admissíveis \\
+IEC 62052-11:2020 & Requisitos gerais e condições de ensaio & Orienta ensaios de tipo e imunidade \\
+IEC 62053-21:2020 & Medidores estáticos de energia ativa (classes 0,5; 1 e 2) & Referência de exatidão para energia ativa \\
+IEC 62053-23:2020 & Medidores estáticos de energia reativa & Referência de exatidão para energia reativa \\
+REN ANEEL nº~1.000/2021 & Prestação do serviço de distribuição & Estabelece responsabilidades sobre o sistema de medição \\
+REN ANEEL nº~1.059/2023 & Micro e minigeração distribuída & Contextualiza a medição bidirecional \\
+PRODIST -- Módulo 8 & Qualidade da energia elétrica & Define indicadores e limites de referência \\
+ABNT NBR 5410 & Instalações elétricas de baixa tensão & Orienta a interface com a rede e a proteção \\
+Lei nº~13.709/2018 & Proteção de dados pessoais & Tratamento dos dados de telemetria \\
+ABNT NBR 14724, 15287, 6023, 10520, 6028 & Apresentação de trabalhos acadêmicos e projetos & Estrutura e normalização deste documento \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborada pelo autor a partir das referências citadas.}
+\end{table}
+
+\section{Trabalhos relacionados}\label{sec:relacionados}
+
+Projetos de medição de energia com microcontroladores de baixo custo são
+frequentes em ambientes acadêmicos e na comunidade de hardware aberto. A
+plataforma OpenEnergyMonitor, por exemplo, disponibiliza hardware e software
+livres para monitoramento de energia em tempo real \cite{openenergymonitor}.
+Diferentemente de soluções baseadas apenas em amostragem direta pelo
+microcontrolador, o protótipo aqui estudado emprega um circuito integrado
+dedicado, o que reduz a carga de processamento e melhora a consistência das
+leituras de potência e THD.
+
+Estudos sobre medição trifásica inteligente enfatizam que a exatidão global é
+limitada principalmente pelos sensores de corrente e pela calibração, e não
+pela resolução do conversor analógico--digital \cite{dugan2012,ieee1459}. Isso
+justifica a atenção dedicada, neste trabalho, à caracterização dos
+transformadores SCT-013 e ao procedimento de ajuste de ganhos descrito na
+Equação~\eqref{eq:calibracao}.

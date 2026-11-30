@@ -1,0 +1,321 @@
+\chapter{Metodologia}\label{cap:metodologia}
+
+\section{Tipo de pesquisa}\label{sec:tipo-pesquisa}
+
+Trata-se de pesquisa aplicada, de caráter experimental e descritivo, voltada
+ao desenvolvimento de um artefato tecnológico. A abordagem combina a revisão
+bibliográfica e normativa, o projeto e a implementação de hardware e firmware,
+a calibração por comparação e a validação experimental em bancada. Os resultados
+são quantitativos (erros, incertezas, latência e consumo) e qualitativos
+(adequação da arquitetura, facilidade de operação e conformidade documental).
+
+\section{Requisitos do sistema}\label{sec:requisitos}
+
+A Tabela~\ref{tab:requisitos} resume os requisitos funcionais e não funcionais
+que orientaram o projeto.
+
+\begin{table}[htb]
+\centering
+\caption{Requisitos funcionais e não funcionais do protótipo.}
+\label{tab:requisitos}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+Tipo & Requisito & Prioridade \\
+\midrule
+Funcional & Medir tensão e corrente RMS das três fases e do neutro & Alta \\
+Funcional & Calcular potência ativa, reativa e aparente por fase e total & Alta \\
+Funcional & Calcular fator de potência, frequência, ângulo e THD & Alta \\
+Funcional & Acumular energia ativa e reativa de importação e exportação & Alta \\
+Funcional & Publicar telemetria em MQTT e aceitar configuração por RPC & Alta \\
+Funcional & Exibir estado local por LEDs e display OLED & Média \\
+Não funcional & Manter isolamento galvânico entre rede e lógica & Alta \\
+Não funcional & Persistir energia acumulada em caso de queda de energia & Alta \\
+Não funcional & Reconectar automaticamente após perda de Wi-Fi ou MQTT & Alta \\
+Não funcional & Operar em \qty{60}{\hertz} com amostragem de \qty{1}{\second} & Alta \\
+Não funcional & Permitir calibração sem recompilar o firmware & Média \\
+Não funcional & Limitar o erro de energia à classe~B da Portaria Inmetro nº~221/2022 & Alta \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborada pelo autor.}
+\end{table}
+
+\section{Arquitetura geral}\label{sec:arquitetura}
+
+A Figura~\ref{fig:arquitetura} apresenta a arquitetura do sistema. A rede
+elétrica alimenta, de forma paralela, o estágio de medição e a fonte AC/DC.
+Os sinais de tensão e corrente são condicionados e levados ao ATM90E36, que
+opera no domínio isolado da rede. A comunicação entre esse domínio e o
+microcontrolador é feita por isoladores digitais, enquanto a alimentação do
+lado isolado é obtida por conversor DC/DC com isolação reforçada.
+
+\begin{figure}[htb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.75cm and 0.65cm]
+  \node[bloco] (rede) {Rede CA\\127/220~V, 60~Hz};
+  \node[bloco,right=of rede] (prot) {Proteção\\Fusível + MOV};
+  \node[bloco,right=of prot] (cond) {Condicionamento\\Divisores + CTs};
+  \node[bloco,right=of cond] (med) {ATM90E36A\\SPI + cristal};
+
+  \node[bloco,below=1.3cm of med] (iso) {ADuM1411\\Isolamento digital};
+  \node[bloco,left=of iso] (mcu) {ESP32-S3\\Aquisição + NVS};
+  \node[bloco,left=of mcu] (wifi) {Wi-Fi 2,4~GHz\\MQTT / TLS};
+  \node[bloco,left=of wifi] (cloud) {ThingsBoard\\Telemetria + RPC};
+
+  \node[blocoMenor,below=0.5cm of prot] (acdc) {HLK-5M05\\AC/DC};
+  \node[blocoMenor,right=0.3cm of acdc] (dcdc) {B0303S-1WR3\\DC/DC isolado};
+
+  \draw[seta] (rede) -- (prot);
+  \draw[seta] (prot) -- (cond);
+  \draw[seta] (cond) -- (med);
+  \draw[seta] (med.south) -- (iso.north);
+  \draw[seta] (iso) -- (mcu);
+  \draw[seta] (mcu) -- (wifi);
+  \draw[seta] (wifi) -- (cloud);
+  \draw[setaTracejada] (acdc.north) -- (prot.south);
+  \draw[setaTracejada] (acdc.east) -- (dcdc.west);
+  \draw[setaTracejada] (dcdc.north) -- (med.south east);
+  \draw[setaTracejada] (dcdc.south east) -- (mcu.south);
+
+  \node[nota,below=0.15cm of dcdc] {Linhas tracejadas: alimentação};
+\end{tikzpicture}%
+}
+\caption{Arquitetura geral do medidor inteligente.}
+\label{fig:arquitetura}
+\fonte{Elaborada pelo autor.}
+\end{figure}
+
+\section{Projeto de hardware}\label{sec:hardware}
+
+O hardware foi desenvolvido em KiCad e resultou em uma placa de duas camadas
+de cobre, com dimensões aproximadas de \qty{78}{\milli\meter} por
+\qty{90}{\milli\meter}. A Figura~\ref{fig:pcb-render} mostra o modelo tridimensional
+da placa e a Figura~\ref{fig:pcb-top} apresenta a vista da camada superior.
+Os arquivos Gerber, a lista de materiais e os modelos 3D encontram-se no
+repositório do projeto.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.80\textwidth]{figuras/PCB_1.png}
+\caption{Render tridimensional da placa de circuito impresso.}
+\label{fig:pcb-render}
+\fonte{Arquivos do projeto Smart Meter.}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.80\textwidth]{figuras/PCB_TOP.png}
+\caption{Vista da camada superior da placa.}
+\label{fig:pcb-top}
+\fonte{Arquivos do projeto Smart Meter.}
+\end{figure}
+
+A Tabela~\ref{tab:componentes} relaciona os componentes principais e suas
+funções.
+
+\begin{table}[htb]
+\centering
+\caption{Componentes principais do protótipo.}
+\label{tab:componentes}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Ref. & Componente & Função \\
+\midrule
+U5 & ATM90E36A-AU-R & Aquisição e cálculo das grandezas elétricas \\
+U1 & ESP32-S3-WROOM-1 & Processamento, comunicação Wi-Fi e persistência \\
+U4 & ADuM1411 & Isolamento digital da interface SPI \\
+U2, U3 & PC817 & Isolamento dos sinais de controle de potência PM0/PM1 \\
+U6 & HLK-5M05 & Fonte AC/DC a partir da rede elétrica \\
+U7 & B0303S-1WR3 & Conversão DC/DC isolada para o lado do medidor \\
+U8 & BQ24073RGT & Gerenciamento de carga da bateria de backup \\
+U9 & TLV75733PDRV & Regulador linear de \qty{3.3}{\volt} \\
+F1 & Fusível T~200~mA/250~VAC & Proteção contra sobrecorrente \\
+MOV1 & Varistor 14D471K & Proteção contra surtos de tensão \\
+R13--R39 & Resistores 240~k$\Omega$/1\,\% & Rede divisora de tensão por fase \\
+R11, R12, R27, R28, R46, R47 & Resistores 2,4~$\Omega$/1\,\% & Carga de burden dos transformadores de corrente \\
+Y1 & Cristal 16,384~MHz & Referência de clock do ATM90E36 \\
+J7, J8 & Bornes de conexão & Entradas de tensão/corrente e sinais \\
+D1--D3 & LEDs L1/L2/L3 & Indicação de fase ativa \\
+OLED & Display 128$\times$64~I2C & Interface local (previsto) \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborada pelo autor a partir da lista de materiais do projeto.}
+\end{table}
+
+\subsection{Condicionamento de tensão e corrente}\label{subsec:condicionamento}
+
+Cada canal de tensão emprega rede de resistores de \qty{240}{\kilo\ohm} em
+série com resistor de \qty{1}{\kilo\ohm} à referência, formando um divisor com
+fator de divisão aproximado de $1/1441$. Assim, uma tensão fase--neutro de
+\qty{127}{\volt} resulta em aproximadamente \qty{88}{\milli\volt} na entrada
+do CI, valor compatível com a faixa de entrada analógica. Capacitores de
+\qty{18}{\nano\farad} compõem filtragem anti-alias.
+
+Os canais de corrente utilizam transformadores SCT-013 com burden de
+\qty{2.4}{\ohm}. A corrente secundária é convertida em tensão e aplicada às
+entradas $I_{1P}$/$I_{1N}$ a $I_{4P}$/$I_{4N}$. O canal 4 monitora o neutro
+apenas para diagnóstico, atendendo ao requisito regulatório de não utilizar a
+corrente de neutro para registro de energia \cite{inmetro2022}.
+
+A sensibilidade de cada canal é dada pelo produto entre a relação do
+transformador e o burden. A calibração compensa as tolerâncias desses
+elementos por meio dos registradores de ganho do ATM90E36.
+
+\subsection{Correções previstas para a próxima revisão}\label{subsec:corcoes}
+
+Durante a validação do primeiro protótipo foram identificados dois pontos que
+devem ser corrigidos na próxima revisão da placa:
+
+\begin{enumerate}[label=\arabic*)]
+  \item os sinais SDO e SDI do ATM90E36 foram invertidos na primeira versão
+        (pino~39 é SDO e pino~40 é SDI). A comunicação foi recuperada no
+        protótipo por meio de fios de rework, e a nova revisão deve trocar as
+        ligações entre o isolador U4 e o medidor U5;
+  \item o pino DMA\textsubscript{CTRL} deve permanecer em nível baixo no modo
+        SPI, mas no PCB chega somente ao conector J9. Previu-se jumper ou
+        resistor de \qty{10}{\kilo\ohm} para o neutro, solução a ser
+        incorporada de forma definitiva na revisão.
+\end{enumerate}
+
+Além disso, a nota de desenvolvimento registra a necessidade de ajustar a
+expansão da máscara de solda do U5 e prevê a inclusão de botão de configuração
+e de página web para parametrização do Wi-Fi.
+
+\section{Projeto de firmware}\label{sec:firmware}
+
+O firmware foi desenvolvido com PlatformIO e possui dois ambientes:
+\texttt{smart-meter-tb}, com Wi-Fi e integração ao ThingsBoard, e
+\texttt{smart-meter}, de diagnóstico pela UART. Ambos compartilham o driver SPI
+do ATM90E36 e o mapa de pinos. O ambiente principal executa as seguintes
+tarefas:
+
+\begin{enumerate}[label=\arabic*)]
+  \item inicialização do SPI e detecção automática da combinação adequada de
+        velocidade e modo, com fallback para 500, 250, 125 e \qty{100}{\kilo\hertz};
+  \item soft reset do ATM90E36 e escrita dos registradores \texttt{0x31} a
+        \texttt{0x3A}, seguida do cálculo e gravação do \texttt{CS0} em
+        \texttt{0x3B};
+  \item transição para \texttt{0x8765}, habilitando a medição com supervisão
+        de checksum, com mecanismo de recuperação para \texttt{0x5678} em caso
+        de falha;
+  \item leitura periódica das grandezas e verificação de valores sentinela;
+  \item integração de $P$ e $Q$ a cada segundo, com escrita em NVS a cada
+        cinco minutos;
+  \item publicação de telemetria e atributos via MQTT, assinatura de RPC e
+        atualização por atributos compartilhados;
+  \item atualização dos LEDs de status de Wi-Fi e de fase.
+\end{enumerate}
+
+A lista completo de chaves publicadas é apresentada no Apêndice~C. O
+trecho do payload da Listagem~\ref{cod:payload} ilustra a organização dos dados
+enviados ao ThingsBoard.
+
+\begin{lstlisting}[caption={Exemplo de payload MQTT publicado pelo firmware.},label={cod:payload}]
+{
+  "voltage_a": 127.31,
+  "voltage_b": 127.05,
+  "voltage_c": 127.22,
+  "current_a": 1.234,
+  "active_power_total": 447,
+  "reactive_power_total": 21,
+  "power_factor_total": 0.998,
+  "frequency": 60.01,
+  "energy_import_kwh": 12.345,
+  "voltage_sag": false,
+  "phase_loss": false,
+  "meter_ok": true
+}
+\end{lstlisting}
+
+\section{Calibração}\label{sec:calibracao}
+
+A calibração será realizada por comparação com medidor de referência
+disponível em laboratório. O procedimento prevê:
+
+\begin{enumerate}[label=\arabic*)]
+  \item aquecimento do sistema por 30~min em condições de referência;
+  \item aplicação de tensão nominal \qty{127}{\volt} fase--neutro em regime
+        trifásico equilibrado;
+  \item variação da corrente nos pontos indicados na Tabela~\ref{tab:pontos};
+  \item medição simultânea das grandezas no protótipo e no padrão;
+  \item cálculo do erro pela Equação~\eqref{eq:erro} e aplicação da Equação~\eqref{eq:calibracao}
+        aos registradores de ganho e offset;
+  \item repetição do ciclo até estabilização do erro;
+  \item verificação com fator de potência indutivo e capacitivo e com cargas
+        desequilibradas.
+\end{enumerate}
+
+\begin{table}[htb]
+\centering
+\caption{Pontos de calibração e ensaio previstos.}
+\label{tab:pontos}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+Ponto & Corrente (\% de $I_n$) & Fator de potência & Condição \\
+\midrule
+P1 & 5  & 1,0 & Equilibrada \\
+P2 & 10 & 1,0 & Equilibrada \\
+P3 & 20 & 1,0 & Equilibrada \\
+P4 & 50 & 1,0 & Equilibrada \\
+P5 & 100 & 1,0 & Equilibrada \\
+P6 & 20 & 0,5 indutivo & Equilibrada \\
+P7 & 20 & 0,8 capacitivo & Equilibrada \\
+P8 & 50 & 1,0 & Fase B desligada \\
+P9 & 50 & 1,0 & Fase C com 50\,\% da corrente \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}
+
+A incerteza combinada \eqref{eq:incerteza} considerará as contribuições do
+medidor de referência, da resolução das leituras, da estabilidade da fonte de
+ensaio e da repetibilidade. O resultado será expresso conforme a prática
+recomendada para trabalhos metrológicos, com indicação do nível de confiança
+adotado.
+
+\section{Plano de ensaios e validação}\label{sec:ensaios}
+
+A Tabela~\ref{tab:ensaios} apresenta os ensaios previstos para validar o
+protótipo.
+
+\begin{table}[htb]
+\centering
+\caption{Ensaios previstos de validação.}
+\label{tab:ensaios}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Ensaio & Objetivo & Critério de aceitação \\
+\midrule
+Exatidão de tensão e corrente & Comparar RMS com o padrão & Erro dentro da classe~B \\
+Exatidão de potência e energia & Verificar $P$, $Q$ e $E$ em diferentes cargas & Erro dentro da classe~B \\
+Linearidade & Verificar resposta entre 5\,\% e 100\,\% de $I_n$ & Desvio sistemático estável \\
+Repetibilidade & Repetir pontos em dias distintos & Variância compatível com $u_c$ \\
+Influência do fator de potência & Avaliar cargas indutivas e capacitivas & Erro dentro do limite da classe \\
+Desequilíbrio de fases & Avaliar cargas monofásicas & Consistência da soma \eqref{eq:trifasico} \\
+Harmônicos & Aplicar carga não linear e comparar THD & Tendência coerente com o padrão \\
+Queda de tensão & Verificar alarmes \texttt{voltage\_sag} e \texttt{phase\_loss} & Detecção correta \\
+Comunicação & Medir latência e perda de pacotes MQTT & Recuperação automática \\
+Persistência & Simular queda de energia & Energia recuperada da NVS \\
+Temperatura & Variar temperatura ambiente & Deriva dentro da faixa especificada \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborada pelo autor.}
+\end{table}
+
+Os ensaios elétricos serão realizados com bancada de baixa tensão isolada,
+obedecendo às recomendações da ABNT NBR~5410 \cite{nbr5410}. Antes da energização,
+serão verificados o isolamento entre os domínios, a continuidade do terra e a
+presença da proteção contra surtos.
+
+\section{Riscos e limitações}\label{sec:riscos}
+
+Os principais riscos identificados são: (i) erro adicional introduzido pelos
+transformadores de corrente SCT-013, cuja exatidão depende da posição do condutor
+no núcleo; (ii) limitação da bancada para geração de cargas com fator de
+potência controlado; (iii) interferência eletromagnética na comunicação SPI;
+(iv) dependência de conectividade Wi-Fi para a telemetria; e (v) ausência de
+homologação metrológica, que impede o uso do dispositivo para fins fiscais.
+Para mitigá-los, adotam-se calibragem iterativa, ensaios repetidos, verificação
+de checksum e registro local dos acumuladores.
