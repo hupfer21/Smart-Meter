@@ -1,9 +1,8 @@
 # Smart Meter
 
 Medidor de energia elétrica **trifásico** inteligente e de baixo custo, baseado no CI de medição
-**ATM90E36** e no **ESP32-S3**, com telemetria Wi-Fi/MQTT para o **ThingsBoard**. É o objeto de um
-Trabalho de Conclusão de Curso de Engenharia Elétrica (UTFPR, Campus Medianeira), com fins
-didáticos e de pesquisa.
+**ATM90E36** e no **ESP32-S3**, com telemetria Wi-Fi/MQTT para o **ThingsBoard**. O repositório
+reúne o hardware completo (esquemático, layout e arquivos de fabricação) e o firmware embarcado.
 
 ![Render 3D da PCB](images/PCB_1.png)
 
@@ -34,7 +33,6 @@ didáticos e de pesquisa.
 | `PCB/Gerber/`, `PCB/Gerber.zip` | Arquivos de fabricação (Gerber + furação) |
 | `PCB/schematics/` | Esquemático em PDF |
 | `PCB/PCB.csv`, `PCB/bom/ibom.html` | BOM e BOM interativa (abra o HTML no navegador) |
-| `TCC/` | Proposta de TCC em LaTeX (abnTeX2, normas ABNT/UTFPR); PDF compilado em `TCC/main.pdf` |
 | `MD50/` | Manual, catálogo e esquemas de ligação do medidor comercial MD50 (referência para comparação) |
 | `images/` | Renders da placa |
 
@@ -72,16 +70,6 @@ Correções previstas para a próxima revisão da placa:
 - pull-down em `DMA_CTRL` e pull-up de 10 kΩ no MISO/SDO;
 - a placa atual tem um retrabalho nas linhas SDO/SDI do ATM90E36 (U5.39 ↔ U4.11 e
   U5.40 ↔ U4.12). Se o fio abrir, o MISO flutua e as leituras ficam aleatórias.
-
-## TCC
-
-```powershell
-cd TCC
-latexmk -pdf -interaction=nonstopmode main.tex
-```
-
-Os dados da capa (autor, orientador, título) ficam em `TCC/dados.tex`. Os arquivos intermediários
-da compilação (`.aux`, `.log`, `.bbl`, `.toc`…) não são versionados.
 
 ## Estado atual
 
