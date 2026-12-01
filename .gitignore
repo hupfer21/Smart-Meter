@@ -9,8 +9,18 @@ FW/.pio/
 FW/.vscode/
 FW/include/secrets.h
 
-# TCC (texto do trabalho) não vai para o GitHub
 TCC/
 
 # Arquivos LaTeX
 *.tex
+
+# Arquivos e pastas de agentes de IA (ficam só na máquina local)
+CONTEXTO_AGENTES.md
+AGENTS.md
+CLAUDE.md
+.claude/
+.cursor/
+.codex/
+.gemini/
+.windsurf/
+.aider*
